@@ -37,9 +37,9 @@ def run(cfg: Config, verbose: bool = True) -> RunResult:
 
         if results:
             con.executemany(
-                "INSERT INTO ops.dq_result VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO ops.dq_result VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [(run_id, r.check_name, r.severity, r.source_id, r.state_code, r.period_start,
-                  r.observed, r.expected, r.message) for r in results],
+                  r.observed, r.expected, r.message, r.file_sha256) for r in results],
             )
         export(con, cfg)
 

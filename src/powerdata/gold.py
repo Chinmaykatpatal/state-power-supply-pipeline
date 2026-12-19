@@ -18,40 +18,71 @@ from .config import Config
 
 VALUE_COLS = ["energy_required_mu", "energy_supplied_mu", "energy_shortfall_mu", "selected_source", "quality_status"]
 
+DAILY_SQL = """SELECT * FROM silver.energy_current
+               WHERE grain = 'day' AND period_start BETWEEN ? AND ?
+                 AND list_contains(?, state_code) AND list_contains(?, source_id)"""
 
-def _scope_params(cfg: Config) -> list:
-    return [cfg.start_date, cfg.end_date, cfg.states, cfg.daily_priority]
+
+def _dates(df: pd.DataFrame) -> pd.DataFrame:
+    for col in ("period_start", "period_end", "reported_on"):
+        if col in df:
+            df[col] = pd.to_datetime(df[col]).dt.date
+    return df
+
+
+def _ranked(obs: pd.DataFrame, priority: list[str], st: str, day) -> list[pd.Series]:
+    """Current observation of each source for a state-day, in source-priority order."""
+    cands = obs[(obs.state_code == st) & (obs.period_start == day)]
+    return [cands[cands.source_id == s].iloc[0] for s in priority if len(cands[cands.source_id == s])]
+
+
+def _values(sel) -> tuple:
+    """(required, supplied, shortfall, required_reported) for a selected observation."""
+    if sel is None:
+        return None, None, None, False
+    supplied, shortfall = sel.energy_met_mu, sel.energy_shortage_mu
+    reported = not pd.isna(sel.energy_requirement_mu)
+    return (sel.energy_requirement_mu if reported else supplied + shortfall), supplied, shortfall, reported
 
 
 def build(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str) -> tuple[int, list[q.CheckResult]]:
-    scope_sql = "period_start BETWEEN ? AND ? AND list_contains(?, state_code) AND list_contains(?, source_id)"
-    obs = con.execute(f"SELECT * FROM silver.energy_current WHERE grain = 'day' AND {scope_sql}",
-                      _scope_params(cfg)).df()
-    versions = con.execute(
-        f"""SELECT o.*, (o.file_sha256 = c.file_sha256) AS is_current
-            FROM silver.energy_observation o
-            JOIN silver.energy_current c USING (source_id, grain, period_start, state_code)
-            WHERE o.grain = 'day' AND o.period_start BETWEEN ? AND ?
-              AND list_contains(?, o.state_code) AND list_contains(?, o.source_id)""",
-        _scope_params(cfg),
-    ).df()
-    files = con.execute(
-        """SELECT DISTINCT m.source_id, m.original_name, s.period_start, m.arrival_seq
+    params = [cfg.start_date, cfg.end_date, cfg.states, cfg.daily_priority]
+    obs = _dates(con.execute(DAILY_SQL, params).df())
+    versions = _dates(con.execute(
+        """SELECT o.*, (o.file_sha256 = c.file_sha256) AS is_current
+           FROM silver.energy_observation o
+           JOIN silver.energy_current c USING (source_id, grain, period_start, state_code)
+           WHERE o.grain = 'day' AND o.period_start BETWEEN ? AND ?
+             AND list_contains(?, o.state_code) AND list_contains(?, o.source_id)""", params).df())
+    files = _dates(con.execute(
+        """SELECT DISTINCT m.file_sha256, m.source_id, m.original_name, s.period_start, m.arrival_seq
            FROM bronze.file_manifest m JOIN silver.energy_observation s USING (file_sha256)
            WHERE s.grain = 'day' AND s.period_start BETWEEN ? AND ?""",
-        [cfg.start_date, cfg.end_date],
-    ).df()
-    for df in (obs, versions, files):
-        for col in ("period_start", "reported_on"):
-            if col in df:
-                df[col] = pd.to_datetime(df[col]).dt.date
+        [cfg.start_date, cfg.end_date]).df())
+    # Report-structure checks run over every daily file loaded, whatever its date.
+    report_rows = _dates(con.execute(
+        """SELECT s.file_sha256, s.source_id, m.original_name, s.period_start, s.state_code,
+                  s.raw_state_name, s.raw_region, s.energy_met_mu
+           FROM silver.energy_observation s JOIN bronze.file_manifest m USING (file_sha256)
+           WHERE s.grain = 'day' ORDER BY m.arrival_seq""").df())
+    totals = con.execute("SELECT * FROM silver.region_total").df()
 
     results: list[q.CheckResult] = []
     results += q.observation_checks(obs, cfg.dq)
     results += q.file_checks(files)
     results += q.revision_checks(versions)
+    results += q.report_structure_checks(report_rows, totals, cfg, cfg.dq["region_total_tolerance_pct"])
 
-    blocked = {(r.source_id, r.state_code, r.period_start) for r in results if r.severity == "FAIL"}
+    # A FAIL blocks the value of that source for that state-day, but only if it concerns the
+    # file that is current for it (a problem in a superseded version does not block the correction).
+    def blocked_set(obs_df: pd.DataFrame, extra: list[q.CheckResult]) -> set:
+        cur = {(r.source_id, r.state_code, r.period_start): r.file_sha256 for r in obs_df.itertuples(index=False)}
+        return {(r.source_id, r.state_code, r.period_start) for r in extra
+                if r.severity == "FAIL" and (r.file_sha256 is None
+                                             or cur.get((r.source_id, r.state_code, r.period_start)) == r.file_sha256)}
+
+    blocked = blocked_set(obs, results)
+    simulated = set(files[[q.is_simulated(n) for n in files.original_name]].file_sha256)
     notes: dict[tuple, list[str]] = defaultdict(list)  # (state, day) -> notes
     worst: dict[tuple, str] = {}
 
@@ -61,18 +92,18 @@ def build(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str) -> tuple[int
         if res.severity in ("WARN", "FAIL"):
             worst[(state, day)] = "WARN"
 
+    cur_sha = {(r.source_id, r.state_code, r.period_start): r.file_sha256 for r in obs.itertuples(index=False)}
     for r in results:
-        if r.state_code:
-            attach(r.state_code, r.period_start, r)
+        if r.state_code and r.state_code in cfg.states and cfg.start_date <= r.period_start <= cfg.end_date:
+            if r.file_sha256 is None or cur_sha.get((r.source_id, r.state_code, r.period_start)) == r.file_sha256:
+                attach(r.state_code, r.period_start, r)
 
     rows = []
     built_at = datetime.now()
     for st in cfg.states:
         ref = cfg.state_ref[st]
         for day in cfg.scope_days:
-            cands = obs[(obs.state_code == st) & (obs.period_start == day)]
-            ranked = [cands[cands.source_id == s].iloc[0] for s in cfg.daily_priority
-                      if len(cands[cands.source_id == s])]
+            ranked = _ranked(obs, cfg.daily_priority, st, day)
             usable = [c for c in ranked if (c.source_id, st, day) not in blocked]
             sel = usable[0] if usable else None
             sec = usable[1] if len(usable) > 1 else None
@@ -96,20 +127,20 @@ def build(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str) -> tuple[int
                     if res:
                         results.append(res)
                         attach(st, day, res)
-                # file-level notes (late arrival, filename mismatch) for the file we actually used
+                # file-level findings (late arrival, simulated input, region totals...) for the file we used
                 for r in results:
-                    if r.state_code is None and r.source_id == sel.source_id and r.period_start == day:
+                    if (r.state_code is None and r.source_id == sel.source_id and r.period_start == day
+                            and (r.file_sha256 is None or r.file_sha256 == sel.file_sha256)
+                            and (r.region is None or r.region == ref.region)):
                         attach(st, day, r)
 
-            supplied = None if sel is None else sel.energy_met_mu
-            shortfall = None if sel is None else sel.energy_shortage_mu
-            req_reported = sel is not None and not pd.isna(sel.energy_requirement_mu)
-            required = (sel.energy_requirement_mu if req_reported
-                        else (supplied + shortfall) if sel is not None else None)
+            required, supplied, shortfall, req_reported = _values(sel)
             rows.append(dict(
                 state_code=st, state_name=ref.name, region=ref.region, date=day,
                 energy_required_mu=required, energy_supplied_mu=supplied, energy_shortfall_mu=shortfall,
                 shortfall_pct=(round(shortfall / required * 100, 3) if required else None),
+                peak_demand_met_mw=None if sel is None or pd.isna(sel.peak_demand_met_mw) else sel.peak_demand_met_mw,
+                peak_shortage_mw=None if sel is None or pd.isna(sel.peak_shortage_mw) else sel.peak_shortage_mw,
                 required_is_derived=None if sel is None else not req_reported,
                 selected_source=None if sel is None else sel.source_id,
                 selected_reported_on=None if sel is None else sel.reported_on,
@@ -121,7 +152,9 @@ def build(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str) -> tuple[int
                 cross_source_diff_pct=(round(abs(sel.energy_met_mu - sec.energy_met_mu) / sel.energy_met_mu * 100, 3)
                                        if sel is not None and sec is not None and sel.energy_met_mu else None),
                 quality_status="MISSING" if sel is None else worst.get((st, day), "OK"),
-                quality_notes=None, run_id=run_id, built_at=built_at,
+                quality_notes=None,
+                built_from_simulated=None if sel is None else sel.file_sha256 in simulated,
+                run_id=run_id, built_at=built_at,
             ))
     gold = pd.DataFrame(rows)
 
@@ -134,24 +167,47 @@ def build(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str) -> tuple[int
     ]
     gold["quality_notes"] = [" | ".join(notes.get((st, d), [])) or None for st, d in zip(gold.state_code, gold.date)]
 
-    # Monthly reference (CEA) for months overlapping the window
-    cea = con.execute(
-        """SELECT * FROM silver.energy_current
-           WHERE grain = 'month' AND source_id = ? AND list_contains(?, state_code)
-             AND period_end >= ? AND period_start <= ?""",
-        [cfg.monthly_reference, cfg.states, cfg.start_date, cfg.end_date],
-    ).df()
-    for col in ("period_start", "period_end"):
-        cea[col] = pd.to_datetime(cea[col]).dt.date
-    monthly, mres = q.monthly_plausibility(gold, cea, cfg.dq["monthly_plausibility_tolerance_pct"])
+    monthly, mres = _monthly(con, cfg, gold, results)
     results += mres
-    if monthly.empty:
-        results.append(q.CheckResult("monthly_reference_missing", "INFO", cfg.monthly_reference, None, None,
-                                     None, None, "no CEA monthly report loaded for the window's month(s)"))
     monthly["run_id"] = run_id
 
     changed = _write(con, gold, monthly, run_id)
     return changed, results
+
+
+def _monthly(con, cfg: Config, gold: pd.DataFrame, results: list[q.CheckResult]) -> tuple[pd.DataFrame, list]:
+    """CEA months overlapping the window, reconciled with the daily data for the WHOLE month.
+
+    The month's daily values are chosen with the same rule as gold (priority, FAIL blocks a source),
+    so the product window and the reconciliation can never disagree about a day.
+    """
+    cea = _dates(con.execute(
+        """SELECT * FROM silver.energy_current
+           WHERE grain = 'month' AND source_id = ? AND list_contains(?, state_code)
+             AND period_end >= ? AND period_start <= ?""",
+        [cfg.monthly_reference, cfg.states, cfg.start_date, cfg.end_date]).df())
+    if cea.empty:
+        return pd.DataFrame(), [q.CheckResult("monthly_reference_missing", "INFO", cfg.monthly_reference, None, None,
+                                              None, None, "no CEA monthly report loaded for the window's month(s)")]
+    m_start, m_end = min(cea.period_start), max(cea.period_end)
+    m_obs = _dates(con.execute(DAILY_SQL, [m_start, m_end, cfg.states, cfg.daily_priority]).df())
+    m_checks = q.observation_checks(m_obs, cfg.dq) + [r for r in results if r.severity == "FAIL"]
+    cur = {(r.source_id, r.state_code, r.period_start): r.file_sha256 for r in m_obs.itertuples(index=False)}
+    blocked = {(r.source_id, r.state_code, r.period_start) for r in m_checks
+               if r.severity == "FAIL" and (r.file_sha256 is None
+                                            or cur.get((r.source_id, r.state_code, r.period_start)) == r.file_sha256)}
+    rows = []
+    for st in cfg.states:
+        for day in sorted(set(m_obs[m_obs.state_code == st].period_start)):
+            usable = [c for c in _ranked(m_obs, cfg.daily_priority, st, day) if (c.source_id, st, day) not in blocked]
+            if usable:
+                req, sup, short, _ = _values(usable[0])
+                rows.append(dict(state_code=st, date=day, energy_required_mu=req,
+                                 energy_supplied_mu=sup, energy_shortfall_mu=short))
+    month_daily = pd.DataFrame(rows, columns=["state_code", "date", "energy_required_mu",
+                                              "energy_supplied_mu", "energy_shortfall_mu"])
+    return q.monthly_reconciliation(month_daily, gold, cea, cfg.dq["monthly_plausibility_tolerance_pct"],
+                                    cfg.dq["monthly_reconciliation_tolerance_pct"])
 
 
 def _fmt(row) -> str:
