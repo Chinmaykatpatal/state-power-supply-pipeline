@@ -13,6 +13,11 @@ from .config import Config
 from .sources import SOURCES, ParseError, identify_source
 
 MAX_ATTEMPTS = 3
+OBS_COLUMNS = (
+    "source_id, grain, period_start, period_end, state_code, raw_state_name, energy_met_mu, "
+    "energy_shortage_mu, energy_requirement_mu, reported_on, doc_status, file_sha256, arrival_seq, "
+    "run_id, ingested_at, raw_region, peak_demand_met_mw, peak_shortage_mw"
+)
 
 
 @dataclass
@@ -109,26 +114,32 @@ def parse_pending(con: duckdb.DuckDBPyConnection, cfg: Config, run_id: str, stat
 
         now = datetime.now()
         rows = []
-        seen_names = set()
+        seen_names: dict[str, int] = {}
         for r in report.rows:
-            if r.raw_state_name in seen_names:  # defensive: same label twice in one report
-                continue
-            seen_names.add(r.raw_state_name)
+            # A label printed twice in one report is kept (as 'NAME #2') so the duplicate check sees it.
+            n = seen_names.get(r.raw_state_name, 0) + 1
+            seen_names[r.raw_state_name] = n
+            label = r.raw_state_name if n == 1 else f"{r.raw_state_name} #{n}"
             rows.append(
                 (
                     report.source_id, report.grain, report.period_start, report.period_end,
-                    cfg.state_code_for(r.raw_state_name), r.raw_state_name,
+                    cfg.state_code_for(r.raw_state_name), label,
                     r.energy_met_mu, r.energy_shortage_mu, r.energy_requirement_mu,
                     report.reported_on, report.doc_status, sha, seq, run_id, now,
+                    r.region, r.peak_demand_met_mw, r.peak_shortage_mw,
                 )
             )
+        totals = [(sha, report.source_id, report.period_start, reg, v) for reg, v in report.region_totals.items()]
         con.execute("BEGIN TRANSACTION")
         try:
             con.execute("DELETE FROM silver.energy_observation WHERE file_sha256 = ?", [sha])
+            con.execute("DELETE FROM silver.region_total WHERE file_sha256 = ?", [sha])
             con.executemany(
-                "INSERT INTO silver.energy_observation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                f"INSERT INTO silver.energy_observation ({OBS_COLUMNS}) VALUES ({', '.join('?' * 18)})",
                 rows,
             )
+            if totals:
+                con.executemany("INSERT INTO silver.region_total VALUES (?, ?, ?, ?, ?)", totals)
             con.execute(
                 """UPDATE bronze.file_manifest
                    SET status = 'parsed', attempts = attempts + 1, error = NULL, parsed_at = ?

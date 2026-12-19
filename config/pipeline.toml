@@ -17,8 +17,10 @@ outputs = "outputs"
 [sources]
 # Daily sources in priority order: the first one with a valid value wins for a state-day.
 daily_priority = ["grid_india_psp", "nrldc_psp"]
-# Monthly source used only as a reference/plausibility check.
+# Monthly source used as a reference: the daily data for the whole month is reconciled against it.
 monthly_reference = "cea_monthly_psp"
+# Rows in the daily reports that are not states (kept in silver with no state code, never flagged as unknown).
+non_state_labels = ["Bulk Consumer", "Bulk Consumers"]
 
 [dq]
 # |required - (supplied + shortfall)| allowed, in MU (sources round to 2 decimals)
@@ -31,3 +33,7 @@ outlier_tolerance_pct = 25.0
 monthly_plausibility_tolerance_pct = 15.0
 # A file landing more than this many days after its report date is flagged as late
 late_file_days = 2
+# Max % difference between the sum of a report's state rows and the region total printed in that report
+region_total_tolerance_pct = 1.0
+# Max % difference between the month's summed daily supply and CEA's monthly figure (full months only)
+monthly_reconciliation_tolerance_pct = 3.0

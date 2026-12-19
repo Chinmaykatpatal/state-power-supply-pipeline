@@ -41,6 +41,11 @@ class Config:
     config_hash: str
     state_ref: dict[str, State] = field(default_factory=dict)
     aliases: dict[str, str] = field(default_factory=dict)
+    non_state_labels: list[str] = field(default_factory=list)
+
+    def is_non_state(self, raw_name: str) -> bool:
+        n = normalise_name(raw_name)
+        return any(normalise_name(x) in n for x in self.non_state_labels)
 
     def state_code_for(self, raw_name: str) -> str | None:
         """Map a source's state label to our state code, or None for non-state rows (e.g. bulk consumers)."""
@@ -103,4 +108,5 @@ def load_config(path: Path | str | None = None, overrides: dict | None = None) -
         config_hash=hashlib.sha256(hash_input).hexdigest()[:16],
         state_ref=states,
         aliases=aliases,
+        non_state_labels=list(raw["sources"].get("non_state_labels", [])),
     )

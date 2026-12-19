@@ -69,7 +69,20 @@ CREATE TABLE IF NOT EXISTS silver.energy_observation (
     arrival_seq           INTEGER NOT NULL,
     run_id                VARCHAR,
     ingested_at           TIMESTAMP,
+    raw_region            VARCHAR,              -- region the parser placed a non-state row in
+    peak_demand_met_mw    DOUBLE,               -- NULL when the source does not publish it
+    peak_shortage_mw      DOUBLE,
     PRIMARY KEY (file_sha256, raw_state_name)
+);
+
+-- SILVER: region totals printed in each report, to check that the state rows add up.
+CREATE TABLE IF NOT EXISTS silver.region_total (
+    file_sha256   VARCHAR NOT NULL,
+    source_id     VARCHAR NOT NULL,
+    period_start  DATE NOT NULL,
+    region        VARCHAR NOT NULL,
+    energy_met_mu DOUBLE,
+    PRIMARY KEY (file_sha256, region)
 );
 
 -- Current version of each observation. Precedence: revised > final > provisional,
@@ -100,7 +113,8 @@ CREATE TABLE IF NOT EXISTS ops.dq_result (
     period_start DATE,
     observed     DOUBLE,
     expected     DOUBLE,
-    message      VARCHAR
+    message      VARCHAR,
+    file_sha256  VARCHAR        -- set for checks about one specific file
 );
 
 -- What changed in gold in each run (inserted / updated / deleted rows).
@@ -123,6 +137,8 @@ CREATE TABLE IF NOT EXISTS gold.state_daily_energy (
     energy_supplied_mu     DOUBLE,
     energy_shortfall_mu    DOUBLE,
     shortfall_pct          DOUBLE,
+    peak_demand_met_mw     DOUBLE,    -- from the selected source; NULL if it does not publish peaks
+    peak_shortage_mw       DOUBLE,
     required_is_derived    BOOLEAN,   -- TRUE when required = supplied + shortfall (source does not publish it)
     selected_source        VARCHAR,
     selected_reported_on   DATE,
@@ -134,12 +150,13 @@ CREATE TABLE IF NOT EXISTS gold.state_daily_energy (
     cross_source_diff_pct  DOUBLE,
     quality_status         VARCHAR,   -- OK | WARN | MISSING
     quality_notes          VARCHAR,
+    built_from_simulated   BOOLEAN,   -- TRUE if the selected file is a simulated demo file
     run_id                 VARCHAR,
     built_at               TIMESTAMP,
     PRIMARY KEY (state_code, date)
 );
 
--- GOLD: monthly reference from CEA, side by side with what the daily data says.
+-- GOLD: monthly reference from CEA, reconciled with the daily data for the whole month.
 CREATE TABLE IF NOT EXISTS gold.state_monthly_reference (
     state_code                VARCHAR,
     month                     DATE,
@@ -147,13 +164,38 @@ CREATE TABLE IF NOT EXISTS gold.state_monthly_reference (
     cea_required_mu           DOUBLE,
     cea_supplied_mu           DOUBLE,
     cea_not_supplied_mu       DOUBLE,
+    month_days                INTEGER,
+    daily_days_covered        INTEGER,   -- days of the month with a usable daily value
+    daily_sum_required_mu     DOUBLE,
+    daily_sum_supplied_mu     DOUBLE,
+    daily_sum_shortfall_mu    DOUBLE,
+    supplied_diff_pct         DOUBLE,    -- (daily sum - CEA) / CEA, full months only
+    shortfall_diff_mu         DOUBLE,    -- daily sum - CEA not supplied, full months only
     cea_avg_daily_supplied_mu DOUBLE,
     window_days               INTEGER,
     window_avg_daily_supplied DOUBLE,
-    diff_pct                  DOUBLE,
+    diff_pct                  DOUBLE,    -- product window average vs CEA monthly average
     run_id                    VARCHAR,
     PRIMARY KEY (state_code, month)
 );
+"""
+
+# Warehouses created by an earlier version get the new columns added in place.
+MIGRATIONS = """
+ALTER TABLE silver.energy_observation ADD COLUMN IF NOT EXISTS raw_region VARCHAR;
+ALTER TABLE silver.energy_observation ADD COLUMN IF NOT EXISTS peak_demand_met_mw DOUBLE;
+ALTER TABLE silver.energy_observation ADD COLUMN IF NOT EXISTS peak_shortage_mw DOUBLE;
+ALTER TABLE ops.dq_result ADD COLUMN IF NOT EXISTS file_sha256 VARCHAR;
+ALTER TABLE gold.state_daily_energy ADD COLUMN IF NOT EXISTS peak_demand_met_mw DOUBLE;
+ALTER TABLE gold.state_daily_energy ADD COLUMN IF NOT EXISTS peak_shortage_mw DOUBLE;
+ALTER TABLE gold.state_daily_energy ADD COLUMN IF NOT EXISTS built_from_simulated BOOLEAN;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS month_days INTEGER;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS daily_days_covered INTEGER;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS daily_sum_required_mu DOUBLE;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS daily_sum_supplied_mu DOUBLE;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS daily_sum_shortfall_mu DOUBLE;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS supplied_diff_pct DOUBLE;
+ALTER TABLE gold.state_monthly_reference ADD COLUMN IF NOT EXISTS shortfall_diff_mu DOUBLE;
 """
 
 
@@ -162,4 +204,5 @@ def connect(path: Path, read_only: bool = False) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(str(path), read_only=read_only)
     if not read_only:
         con.execute(DDL)
+        con.execute(MIGRATIONS)
     return con

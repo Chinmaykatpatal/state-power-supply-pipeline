@@ -22,6 +22,9 @@ class ParsedRow:
     energy_met_mu: float | None
     energy_shortage_mu: float | None
     energy_requirement_mu: float | None  # None when the source does not report it
+    peak_demand_met_mw: float | None = None  # maximum demand met during the day
+    peak_shortage_mw: float | None = None    # shortage at the time of maximum demand
+    region: str | None = None  # set by the parser for non-state rows it can place (e.g. bulk consumers)
 
 
 @dataclass
@@ -34,6 +37,9 @@ class ParsedReport:
     doc_status: str  # "final" | "provisional" | "revised" | "unknown"
     rows: list[ParsedRow] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # Region totals printed in the report itself (energy met, MU), used to check that the
+    # state rows we parsed add up: {"NR": 1225.0, ...}
+    region_totals: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -44,6 +50,8 @@ class SourceSpec:
     grain: str
     parser: Callable[[Path], ParsedReport]
     description: str
+    # Regions whose every state must appear in a report from this source (coverage check)
+    coverage_regions: tuple[str, ...] = ()
 
 
 def _registry() -> dict[str, SourceSpec]:
@@ -57,6 +65,7 @@ def _registry() -> dict[str, SourceSpec]:
             "day",
             grid_india.parse,
             "Grid-India (NLDC) Daily Power Supply Position report, XLS",
+            ("NR", "WR", "SR", "ER", "NER"),
         ),
         SourceSpec(
             "nrldc_psp",
@@ -65,6 +74,7 @@ def _registry() -> dict[str, SourceSpec]:
             "day",
             nrldc.parse,
             "NRLDC Daily Power Supply Position report (Northern Region), PDF",
+            ("NR",),
         ),
         SourceSpec(
             "cea_monthly_psp",

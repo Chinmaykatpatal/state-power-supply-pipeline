@@ -4,6 +4,7 @@ Header line:  'Power Supply Position in Northern Region For 24-Nov-2026  Date of
 Section 2(A) "State's Load Details (At State Periphery) in MU" has 13 numbers per state:
   Thermal Hydro Gas Solar Wind Others Total | DrawalSch ActDrawal UI | Requirement Shortage Consumption
 We use the last three. Some state names wrap onto two lines ('HIMACHAL' / '<numbers>' / 'PRADESH').
+The final 'Region' row is the report's own Northern Region total; we keep it to check the state rows add up.
 """
 from __future__ import annotations
 
@@ -48,6 +49,7 @@ def parse(path: Path) -> ParsedReport:
         raise ParseError("Section 2(A) not found") from None
 
     rows: list[ParsedRow] = []
+    region_totals: dict[str, float] = {}
     section = lines[start:end]
     for i, line in enumerate(section):
         mm = ROW_RE.match(line.strip())
@@ -61,8 +63,10 @@ def parse(path: Path) -> ParsedReport:
         nums = mm.group("nums").split()
         req, short, cons = (to_float(n) for n in nums[-3:])
         if name.lower().startswith("region"):
+            if cons is not None:
+                region_totals["NR"] = cons
             continue
-        rows.append(ParsedRow(name, cons, short, req))
+        rows.append(ParsedRow(name, cons, short, req, region="NR"))
     if not rows:
         raise ParseError("No state rows parsed from section 2(A)")
 
@@ -74,6 +78,7 @@ def parse(path: Path) -> ParsedReport:
         reported_on=reported_on,
         doc_status="final",
         rows=rows,
+        region_totals=region_totals,
     )
 
 
