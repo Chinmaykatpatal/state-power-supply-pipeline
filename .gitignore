@@ -1,0 +1,23 @@
+# local warehouse and demo workspace (rebuilt by the pipeline)
+warehouse/
+demo_workspace/
+
+# personal notes - never commit
+PRESENTER_SCRIPT.md
+*_PRIVATE.md
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

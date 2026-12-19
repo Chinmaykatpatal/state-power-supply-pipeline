@@ -1,0 +1,35 @@
+state_code,state_name,region,aliases
+PB,Punjab,NR,punjab
+HR,Haryana,NR,haryana
+RJ,Rajasthan,NR,rajasthan
+DL,Delhi,NR,delhi
+UP,Uttar Pradesh,NR,up|uttarpradesh
+UK,Uttarakhand,NR,uttarakhand|uttaranchal
+HP,Himachal Pradesh,NR,hp|himachalpradesh
+JK,J&K and Ladakh (UT),NR,jkutladakhut|utofjkandladakh|jkandladakh|jammukashmir
+CH,Chandigarh,NR,chandigarh
+CT,Chhattisgarh,WR,chhattisgarh
+GJ,Gujarat,WR,gujarat
+MP,Madhya Pradesh,WR,mp|madhyapradesh
+MH,Maharashtra,WR,maharashtra
+GA,Goa,WR,goa
+DNHDD,Dadra & Nagar Haveli and Daman & Diu,WR,dnhddpdcl|dadranagarhavelianddamandiu
+AP,Andhra Pradesh,SR,andhrapradesh
+TG,Telangana,SR,telangana
+KA,Karnataka,SR,karnataka
+KL,Kerala,SR,kerala|keralam
+TN,Tamil Nadu,SR,tamilnadu
+PY,Puducherry,SR,puducherry
+BR,Bihar,ER,bihar
+DVC,Damodar Valley Corporation,ER,dvc|damodarghatinigam
+JH,Jharkhand,ER,jharkhand
+OD,Odisha,ER,odisha|orissa
+WB,West Bengal,ER,westbengal
+SK,Sikkim,ER,sikkim
+AR,Arunachal Pradesh,NER,arunachalpradesh
+AS,Assam,NER,assam
+MN,Manipur,NER,manipur
+ML,Meghalaya,NER,meghalaya
+MZ,Mizoram,NER,mizoram
+NL,Nagaland,NER,nagaland
+TR,Tripura,NER,tripura

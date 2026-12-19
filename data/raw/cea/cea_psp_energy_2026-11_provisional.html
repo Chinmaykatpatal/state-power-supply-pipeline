@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<!-- Browser uses this title as the default PDF file name -->
+<title>Power Supply Position - Energy - November,2026</title>
+ <link rel="stylesheet" href="/css/energy-peak-pdf.css">
+</head>
+<body>
+
+<!-- 
+<div class="toolbar">
+ 
+   <button type="button" id="downloadPdfBtn">Download PDF</button>
+  <a th:href="@{/energy-peak-month-page}">Back</a>
+</div> -->
+
+<div class="sheet">
+<!--   <h1 th:if="${report.peak}">अधिकतम विद्युत आपूर्ति स्थिति रिपोर्ट (संशोधित) /Peak Power Supply Position Report (Revised)</h1>
+  <h1 th:unless="${report.peak}">ऊर्जा विद्युत आपूर्ति स्थिति रिपोर्ट (संशोधित) /Energy Power Supply Position Report (Revised)</h1> -->
+<h1>ऊर्जा विद्युत आपूर्ति स्थिति रिपोर्ट (अनंतिम) /Energy Power Supply Position Report (Provisional)</h1>
+  
+  <div class="unit">आँकड़े मिलियन यूनिट नेट / Figures in MU net</div>
+
+  <table class="rpt">
+    <thead>
+      <tr>
+        <th rowspan="3">राज्य/State<br>प्रणाली / System<br>क्षेत्र / Region</th>
+        <th colspan="4">नवंबर,2026 / November,2026</th>
+        <th colspan="4">अप्रैल,2026 - नवंबर,2026 / April,2026 to November,2026</th>
+      </tr>
+      
+      <tr>
+        <th>ऊर्जा आवश्यकता<br>Energy Requirement</th><th>ऊर्जा उपलब्धता<br>Energy Supplied</th><th colspan="2">ऊर्जा पूर्ति में कमी<br>Energy not Supplied</th>
+        <th>ऊर्जा आवश्यकता<br>Energy Requirement</th><th>ऊर्जा उपलब्धता<br>Energy Supplied</th><th colspan="2">ऊर्जा पूर्ति में कमी<br>Energy not Supplied</th>
+      </tr>
+      <tr>
+        <th>( MU )</th><th>( MU )</th><th>( MU )</th><th>( % )</th>
+        <th>( MU )</th><th>( MU )</th><th>( MU )</th><th>( % )</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="STATE">
+        <td class="name">चंडीगढ़ / Chandigarh</td>
+        <td class="num">111</td>
+        <td class="num">111</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,447</td>
+        <td class="num">1,447</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">दिल्ली / Delhi</td>
+        <td class="num">2,367</td>
+        <td class="num">2,367</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">30,344</td>
+        <td class="num">30,339</td>
+        <td class="num">5</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">हरियाणा / Haryana</td>
+        <td class="num">4,702</td>
+        <td class="num">4,702</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">56,594</td>
+        <td class="num">56,363</td>
+        <td class="num">231</td>
+        <td class="num">0.4</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">हिमाचल प्रदेश / Himachal Pradesh</td>
+        <td class="num">1,087</td>
+        <td class="num">1,086</td>
+        <td class="num">1</td>
+        <td class="num">0.1</td>
+        <td class="num">8,740</td>
+        <td class="num">8,697</td>
+        <td class="num">43</td>
+        <td class="num">0.5</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">यू.टी ऑफ़ जम्मू कश्मीर और लद्दाख / UT of J&amp;K and Ladakh</td>
+        <td class="num">1,587</td>
+        <td class="num">1,587</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">12,530</td>
+        <td class="num">12,455</td>
+        <td class="num">75</td>
+        <td class="num">0.6</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">पंजाब / Punjab</td>
+        <td class="num">4,747</td>
+        <td class="num">4,698</td>
+        <td class="num">49</td>
+        <td class="num">1.0</td>
+        <td class="num">62,981</td>
+        <td class="num">62,569</td>
+        <td class="num">412</td>
+        <td class="num">0.7</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">राजस्थान / Rajasthan</td>
+        <td class="num">9,294</td>
+        <td class="num">9,294</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">78,160</td>
+        <td class="num">78,160</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">उत्तर प्रदेश / Uttar Pradesh</td>
+        <td class="num">10,816</td>
+        <td class="num">10,816</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,25,282</td>
+        <td class="num">1,25,272</td>
+        <td class="num">10</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">उत्तराखंड / Uttarakhand</td>
+        <td class="num">1,171</td>
+        <td class="num">1,170</td>
+        <td class="num">1</td>
+        <td class="num">0.1</td>
+        <td class="num">11,710</td>
+        <td class="num">11,619</td>
+        <td class="num">91</td>
+        <td class="num">0.8</td>
+      </tr>
+      <tr class="REGION_TOTAL">
+        <td class="name">उत्तरी क्षेत्र / Northern Region (##)</td>
+        <td class="num">36,090</td>
+        <td class="num">36,037</td>
+        <td class="num">53</td>
+        <td class="num">0.1</td>
+        <td class="num">3,89,278</td>
+        <td class="num">3,88,412</td>
+        <td class="num">866</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">छत्तीसगढ़ / Chhattisgarh</td>
+        <td class="num">2,655</td>
+        <td class="num">2,655</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">30,579</td>
+        <td class="num">30,395</td>
+        <td class="num">183</td>
+        <td class="num">0.6</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">गुजरात / Gujarat</td>
+        <td class="num">13,063</td>
+        <td class="num">13,063</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,19,000</td>
+        <td class="num">1,18,880</td>
+        <td class="num">120</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">मध्य प्रदेश / Madhya Pradesh</td>
+        <td class="num">10,566</td>
+        <td class="num">10,566</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">72,187</td>
+        <td class="num">72,150</td>
+        <td class="num">37</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">महाराष्ट्र / Maharashtra</td>
+        <td class="num">17,219</td>
+        <td class="num">17,219</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,46,604</td>
+        <td class="num">1,46,342</td>
+        <td class="num">262</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">दादरा और नगर हवेली और दमन और दीव / Dadra &amp; Nagar Haveli and Daman &amp; Diu</td>
+        <td class="num">831</td>
+        <td class="num">831</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">7,306</td>
+        <td class="num">7,306</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">गोवा / Goa</td>
+        <td class="num">450</td>
+        <td class="num">450</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">3,949</td>
+        <td class="num">3,947</td>
+        <td class="num">2</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="REGION_TOTAL">
+        <td class="name">पश्चिमी क्षेत्र / Western Region (##)</td>
+        <td class="num">45,975</td>
+        <td class="num">45,975</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">3,90,266</td>
+        <td class="num">3,89,662</td>
+        <td class="num">604</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">आन्ध्र प्रदेश / Andhra Pradesh</td>
+        <td class="num">6,705</td>
+        <td class="num">6,705</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">62,992</td>
+        <td class="num">62,948</td>
+        <td class="num">44</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">तेलंगाना / Telangana</td>
+        <td class="num">7,326</td>
+        <td class="num">7,325</td>
+        <td class="num">1</td>
+        <td class="num">0.0</td>
+        <td class="num">66,019</td>
+        <td class="num">65,970</td>
+        <td class="num">48</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">कर्नाटक / Karnataka</td>
+        <td class="num">9,732</td>
+        <td class="num">9,731</td>
+        <td class="num">1</td>
+        <td class="num">0.0</td>
+        <td class="num">74,263</td>
+        <td class="num">74,185</td>
+        <td class="num">77</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">केरलम / Keralam</td>
+        <td class="num">2,733</td>
+        <td class="num">2,732</td>
+        <td class="num">1</td>
+        <td class="num">0.0</td>
+        <td class="num">22,749</td>
+        <td class="num">22,659</td>
+        <td class="num">90</td>
+        <td class="num">0.4</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">तमिल नाडू / Tamil Nadu</td>
+        <td class="num">10,705</td>
+        <td class="num">10,704</td>
+        <td class="num">1</td>
+        <td class="num">0.0</td>
+        <td class="num">98,411</td>
+        <td class="num">98,378</td>
+        <td class="num">33</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">पुडुचेरी / Puducherry</td>
+        <td class="num">283</td>
+        <td class="num">283</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">2,593</td>
+        <td class="num">2,591</td>
+        <td class="num">2</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">लक्ष-द्वीप / Lakshadweep (#)</td>
+        <td class="num">6</td>
+        <td class="num">6</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">50</td>
+        <td class="num">50</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="REGION_TOTAL">
+        <td class="name">दक्षिणी क्षेत्र / Southern Region (##)</td>
+        <td class="num">37,487</td>
+        <td class="num">37,483</td>
+        <td class="num">4</td>
+        <td class="num">0.0</td>
+        <td class="num">3,27,059</td>
+        <td class="num">3,26,765</td>
+        <td class="num">295</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">बिहार / Bihar</td>
+        <td class="num">3,279</td>
+        <td class="num">3,259</td>
+        <td class="num">20</td>
+        <td class="num">0.6</td>
+        <td class="num">38,397</td>
+        <td class="num">38,359</td>
+        <td class="num">38</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">दामोदर घाटी निगम / DVC</td>
+        <td class="num">1,995</td>
+        <td class="num">1,989</td>
+        <td class="num">6</td>
+        <td class="num">0.3</td>
+        <td class="num">16,868</td>
+        <td class="num">16,857</td>
+        <td class="num">11</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">झारखण्ड / Jharkhand</td>
+        <td class="num">1,242</td>
+        <td class="num">1,221</td>
+        <td class="num">21</td>
+        <td class="num">1.7</td>
+        <td class="num">11,691</td>
+        <td class="num">11,667</td>
+        <td class="num">24</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">ओडिशा / Odisha</td>
+        <td class="num">3,459</td>
+        <td class="num">3,459</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">33,053</td>
+        <td class="num">33,044</td>
+        <td class="num">9</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">पश्चिम बंगाल / West Bengal</td>
+        <td class="num">5,272</td>
+        <td class="num">5,272</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">55,331</td>
+        <td class="num">55,251</td>
+        <td class="num">80</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">सिक्किम / Sikkim</td>
+        <td class="num">42</td>
+        <td class="num">42</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">317</td>
+        <td class="num">317</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">अंडमान-निकोबार / Andaman- Nicobar (#)(**)</td>
+        <td class="num">39</td>
+        <td class="num">39</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">309</td>
+        <td class="num">305</td>
+        <td class="num">3</td>
+        <td class="num">1.1</td>
+      </tr>
+      <tr class="REGION_TOTAL">
+        <td class="name">पूर्वी क्षेत्र / Eastern Region (##)</td>
+        <td class="num">15,297</td>
+        <td class="num">15,250</td>
+        <td class="num">47</td>
+        <td class="num">0.3</td>
+        <td class="num">1,55,712</td>
+        <td class="num">1,55,551</td>
+        <td class="num">162</td>
+        <td class="num">0.1</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">अरुणाचल प्रदेश / Arunachal Pradesh</td>
+        <td class="num">101</td>
+        <td class="num">101</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">825</td>
+        <td class="num">825</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">असम / Assam</td>
+        <td class="num">972</td>
+        <td class="num">971</td>
+        <td class="num">1</td>
+        <td class="num">0.1</td>
+        <td class="num">10,210</td>
+        <td class="num">10,195</td>
+        <td class="num">15</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">मणिपुर / Manipur</td>
+        <td class="num">111</td>
+        <td class="num">110</td>
+        <td class="num">1</td>
+        <td class="num">0.9</td>
+        <td class="num">864</td>
+        <td class="num">855</td>
+        <td class="num">9</td>
+        <td class="num">1.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">मेघालय / Meghalaya</td>
+        <td class="num">183</td>
+        <td class="num">183</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,435</td>
+        <td class="num">1,435</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">मिज़ोरम / Mizoram</td>
+        <td class="num">67</td>
+        <td class="num">67</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">523</td>
+        <td class="num">523</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">नागालैंड / Nagaland</td>
+        <td class="num">82</td>
+        <td class="num">82</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">748</td>
+        <td class="num">748</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="STATE">
+        <td class="name">त्रिपुरा / Tripura (*)</td>
+        <td class="num">144</td>
+        <td class="num">144</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+        <td class="num">1,402</td>
+        <td class="num">1,402</td>
+        <td class="num">0</td>
+        <td class="num">0.0</td>
+      </tr>
+      <tr class="REGION_TOTAL">
+        <td class="name">उत्तर-पूर्वी क्षेत्र / North-Eastern Region (##)</td>
+        <td class="num">1,660</td>
+        <td class="num">1,658</td>
+        <td class="num">3</td>
+        <td class="num">0.2</td>
+        <td class="num">16,015</td>
+        <td class="num">15,988</td>
+        <td class="num">27</td>
+        <td class="num">0.2</td>
+      </tr>
+      <tr class="ALL_INDIA">
+        <td class="name">सम्पूर्ण भारत / All India</td>
+        <td class="num">1,36,510</td>
+        <td class="num">1,36,403</td>
+        <td class="num">107</td>
+        <td class="num">0.1</td>
+        <td class="num">12,78,331</td>
+        <td class="num">12,76,377</td>
+        <td class="num">1,954</td>
+        <td class="num">0.2</td>
+      </tr>
+    </tbody>
+  </table>
+
+<!--   <div class="notes">
+    <div th:if="${report.peak}">(#) Lakshadweep and Andaman &amp; Nicobar Islands are stand- alone systems, power supply position of these, does not form part of regional requirement and supply.</div>
+    <div th:unless="${report.peak}">(#) Lakshadweep and Andaman &amp; Nicobar Islands are stand- alone systems, power supply position of these, does not form part of regional requirement and energy supplied.</div>
+    <div th:if="${report.peak}">(*) Excludes the supply to Bangladesh.</div>
+    <div th:unless="${report.peak}">(*) Excludes energy exported to Bangladesh.</div>
+    <div><b><u>Note:</u></b></div>
+    <div th:if="${report.peak}"><b>1. Power Supply Position Report has been compiled based on the data furnished by State Utilities/ Electricity Departments. The MW figures are shown up to two decimal places.</b></div>
+<div th:unless="${report.peak}"><b>1. Power Supply Position Report has been compiled based on the data furnished by State Utilities/ Electricity Departments. The MU figures are shown up to two decimal places.</b></div>
+    <div><b>2. (##) The Regional figures include data of other miscellaneous entities drawing power directly from ISTS.</b></div>
+    <div th:if="${report.peak}"><b>3. Peak Met has been matched with Peak Demand where Peak Demand is less than Peak Met.</b></div>
+    <div th:unless="${report.peak}"><b>3. Energy Supplied has been matched with Energy Requirement where Energy Requirement is less than Energy Supplied.</b></div>
+  </div> -->
+  
+    <div class="notes">
+    <div>(#) Lakshadweep and Andaman &amp; Nicobar Islands are stand- alone systems, power supply position of these, does not form part of regional requirement and energy supplied.</div>
+    <div>(*) Excludes energy exported to Bangladesh.</div>
+    <div class="bold">Note:</div>
+    <div class="bold">1. Power Supply Position Report has been compiled based on the data furnished by StateUtilities/ Electricity Departments. The MU figures has been rounded off to nearest unit place.</div>
+    <div class="bold">2. (##) The Regional figures include data of other miscellaneous entities drawing power directly from ISTS.</div>
+    <div class="bold">3. Energy Supplied has been matched with Energy Requirement where Energy Requirement is less than Energy Supplied.</div>
+    <div class="bold">4. (**) As data of November is not received hence data of October-2026 has been considered.</div>
+  </div>
+</div>
+ <script nonce="XqUQBtq/9yeSDvlXYJp1h1zyHGeRgPIVRFLVIjknnn0=">
+  window.addEventListener('load', function () { window.print(); });
+</script>
+</body>
+</html>

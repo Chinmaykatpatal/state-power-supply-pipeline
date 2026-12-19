@@ -1,0 +1,33 @@
+# Pipeline configuration. Changing [scope] triggers a full rebuild of gold on the next run
+# (the pipeline stores a hash of this file and notices the change).
+
+[scope]
+# State codes from config/states.csv
+states = ["PB", "RJ", "UP"]
+start_date = "2026-11-24"
+end_date = "2026-11-30"
+
+[paths]
+# Where new files arrive. The committed samples live in data/raw.
+landing = "data/raw"
+warehouse = "warehouse/power.duckdb"
+bronze_store = "warehouse/bronze"
+outputs = "outputs"
+
+[sources]
+# Daily sources in priority order: the first one with a valid value wins for a state-day.
+daily_priority = ["grid_india_psp", "nrldc_psp"]
+# Monthly source used only as a reference/plausibility check.
+monthly_reference = "cea_monthly_psp"
+
+[dq]
+# |required - (supplied + shortfall)| allowed, in MU (sources round to 2 decimals)
+identity_tolerance_mu = 0.05
+# Max % difference in energy supplied between the two daily sources before a WARN
+cross_source_tolerance_pct = 1.0
+# Max day-over-day change in energy supplied vs the state's median before a WARN
+outlier_tolerance_pct = 25.0
+# Max % difference between window average daily supply and CEA monthly average daily supply
+monthly_plausibility_tolerance_pct = 15.0
+# A file landing more than this many days after its report date is flagged as late
+late_file_days = 2
