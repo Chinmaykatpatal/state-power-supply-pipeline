@@ -7,3 +7,4 @@ pdfplumber>=0.11
 pytest>=8
 # optional, only for `python -m powerdata ask --llm`
 anthropic>=1.0
+matplotlib>=3.8
