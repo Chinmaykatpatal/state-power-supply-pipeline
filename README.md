@@ -21,8 +21,8 @@ All downloaded files are committed under [`data/raw/`](data/raw/), so everything
 ## Quick start
 
 ```bash
-git clone https://github.com/Chinmaykatpatal/india-state-power-data.git
-cd india-state-power-data
+git clone https://github.com/Chinmaykatpatal/state-power-supply-pipeline.git
+cd state-power-supply-pipeline
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
@@ -35,7 +35,7 @@ python scripts/demo.py         # rerun / late file / correction / failure demons
 python -m pytest -q            # 22 tests
 ```
 
-> **Windows note:** keep the clone in a short path (e.g. `C:\dev\india-state-power-data`).
+> **Windows note:** keep the clone in a short path (e.g. `C:\dev\state-power-supply-pipeline`).
 > Python on Windows cannot open paths longer than 260 characters unless long paths are enabled.
 
 Ask questions of the curated data (optional agent):
