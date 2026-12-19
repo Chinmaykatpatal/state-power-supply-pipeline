@@ -13,7 +13,7 @@ STEP 1 - First load. Grid-India files for 27 and 30 Nov have NOT arrived yet; NR
   + landed nrldc/daily271126.pdf
   + landed nrldc/daily281126.pdf
   + landed nrldc/daily291126.pdf
-run 20261219T124318895009-440385: SUCCESS
+run 20261219T140051576648-8b4663: SUCCESS
   files seen=11 new=11 duplicate=0 retried=0 parsed=11 failed=0
   gold rows changed: 21
   quality results: {'WARN': 3, 'FAIL': 3, 'INFO': 1}
@@ -31,7 +31,7 @@ PB 2026-11-30    NaN    NaN    NaN           None MISSING
 ====================================================================================================
 STEP 2 - Rerun with nothing new. Expect: every file is a duplicate, 0 gold rows change.
 ====================================================================================================
-run 20261219T124321201297-fcfbe9: SUCCESS
+run 20261219T140054100865-2ff91e: SUCCESS
   files seen=11 new=0 duplicate=11 retried=0 parsed=0 failed=0
   gold rows changed: 0
   quality results: {'WARN': 3, 'FAIL': 3, 'INFO': 1}
@@ -47,10 +47,10 @@ STEP 3 - Late files arrive: Grid-India 27 & 30 Nov, NRLDC 30 Nov, CEA monthly re
   + landed grid_india/30.11.26_NLDC_PSP.xls
   + landed nrldc/daily301126.pdf
   + landed cea/cea_psp_energy_2026-11_provisional.html
-run 20261219T124321451330-bae501: SUCCESS
+run 20261219T140054436131-4304ad: SUCCESS
   files seen=15 new=4 duplicate=11 retried=0 parsed=4 failed=0
   gold rows changed: 6
-  quality results: {'INFO': 4}
+  quality results: {'INFO': 7}
 
 27 Nov switches to the preferred source, 30 Nov is filled; what changed in gold this run:
 st       date change_type                                                                                                                         new_value
@@ -65,10 +65,10 @@ late_arrival     INFO 27.11.26_NLDC_PSP.xls arrived after data for a later day (
 STEP 4 - The same 24 Nov file is delivered again under a different name.
 ====================================================================================================
   + landed grid_india/24.11.26_NLDC_PSP (1).xls
-run 20261219T124322232455-df4e02: SUCCESS
+run 20261219T140055422523-efd00b: SUCCESS
   files seen=16 new=0 duplicate=16 retried=0 parsed=0 failed=0
   gold rows changed: 0
-  quality results: {'INFO': 4}
+  quality results: {'INFO': 7}
                                                                                                                        landing_path   outcome
 C:\Users\chinm\AppData\Local\Temp\claude\s\502088205466\scratchpad\ispd\demo_workspace\landing\grid_india\24.11.26_NLDC_PSP (1).xls duplicate
 
@@ -76,35 +76,59 @@ C:\Users\chinm\AppData\Local\Temp\claude\s\502088205466\scratchpad\ispd\demo_wor
 STEP 5 - CORRECTION: Grid-India re-issues the 26 Nov report (published 29 Nov) with revised Punjab numbers. [SIMULATED file, see scripts/make_demo_fixtures.py]
 ====================================================================================================
   + landed grid_india/26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx
-run 20261219T124322480984-028243: SUCCESS
+run 20261219T140055819365-0af6f7: SUCCESS
   files seen=17 new=1 duplicate=16 retried=0 parsed=1 failed=0
   gold rows changed: 3
-  quality results: {'INFO': 11, 'WARN': 1}
+  quality results: {'INFO': 14, 'WARN': 2}
 
 Silver keeps BOTH versions; the later publication is current:
 period_start  energy_met_mu  energy_shortage_mu reported_on                            original_name  is_current
   2026-11-26         159.62                8.95  2026-11-27                    26.11.26_NLDC_PSP.xls       False
   2026-11-26         163.62                4.95  2026-11-29 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx        True
 
-Gold change log for this run:
-st       date   change_type                                                                                                                         old_value                                                                                                                                                                                                                                                                                                                   new_value
-PB 2026-11-26       updated energy_required_mu=168.57, energy_supplied_mu=159.62, energy_shortfall_mu=8.95, selected_source=grid_india_psp, quality_status=OK                                                                                                                                                                                         energy_required_mu=168.57, energy_supplied_mu=163.62, energy_shortfall_mu=4.95, selected_source=grid_india_psp, quality_status=WARN
-RJ 2026-11-26 notes_updated                                                                                                                              None [INFO] late_publication (grid_india_psp): published 3 days after the day it covers | [INFO] republished_same_value (grid_india_psp): re-published with identical values | [INFO] late_arrival (grid_india_psp): 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx arrived after data for a later day (2026-11-30) was already loaded
-UP 2026-11-26 notes_updated                                                                                                                              None [INFO] late_publication (grid_india_psp): published 3 days after the day it covers | [INFO] republished_same_value (grid_india_psp): re-published with identical values | [INFO] late_arrival (grid_india_psp): 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx arrived after data for a later day (2026-11-30) was already loaded
+Gold change log for this run. Only Punjab's numbers change; Rajasthan and UP keep theirs but
+turn WARN, because their 26 Nov values now come from a simulated file:
+st       date change_type                                                                                                                         old_value                                                                                                                           new_value
+PB 2026-11-26     updated energy_required_mu=168.57, energy_supplied_mu=159.62, energy_shortfall_mu=8.95, selected_source=grid_india_psp, quality_status=OK energy_required_mu=168.57, energy_supplied_mu=163.62, energy_shortfall_mu=4.95, selected_source=grid_india_psp, quality_status=WARN
+RJ 2026-11-26     updated  energy_required_mu=322.19, energy_supplied_mu=322.19, energy_shortfall_mu=0.0, selected_source=grid_india_psp, quality_status=OK  energy_required_mu=322.19, energy_supplied_mu=322.19, energy_shortfall_mu=0.0, selected_source=grid_india_psp, quality_status=WARN
+UP 2026-11-26     updated  energy_required_mu=349.92, energy_supplied_mu=349.92, energy_shortfall_mu=0.0, selected_source=grid_india_psp, quality_status=OK  energy_required_mu=349.92, energy_supplied_mu=349.92, energy_shortfall_mu=0.0, selected_source=grid_india_psp, quality_status=WARN
 
-The revised value now disagrees with NRLDC by more than 1%, so the row is WARN with notes:
-      date  energy_supplied_mu  secondary_supplied_mu  cross_source_diff_pct quality_status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        quality_notes
-2026-11-26              163.62                 159.62                  2.445           WARN [INFO] late_publication (grid_india_psp): published 3 days after the day it covers | [INFO] revised_value (grid_india_psp): value revised: met 159.62->163.62, shortage 8.95->4.95 (publication 2026-11-27 superseded by 2026-11-29) | [WARN] cross_source_mismatch: nrldc_psp says 159.62 MU supplied vs 163.62 in grid_india_psp (2.44% apart) | [INFO] late_arrival (grid_india_psp): 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx arrived after data for a later day (2026-11-30) was already loaded
+The revised value disagrees with NRLDC by more than 1%, and it comes from a simulated file,
+so the row is WARN with both reasons in the notes and built_from_simulated = true:
+      date  energy_supplied_mu  secondary_supplied_mu  cross_source_diff_pct quality_status  built_from_simulated                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             quality_notes
+2026-11-26              163.62                 159.62                  2.445           WARN                  True [INFO] late_publication (grid_india_psp): published 3 days after the day it covers | [INFO] revised_value (grid_india_psp): value revised: met 159.62->163.62, shortage 8.95->4.95 (publication 2026-11-27 superseded by 2026-11-29) | [WARN] cross_source_mismatch: nrldc_psp says 159.62 MU supplied vs 163.62 in grid_india_psp (2.44% apart) | [INFO] late_arrival (grid_india_psp): 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx arrived after data for a later day (2026-11-30) was already loaded | [WARN] simulated_input (grid_india_psp): 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx is a SIMULATED demo file, not a real publication
 
 ====================================================================================================
-STEP 6 - FAILURE: a truncated (corrupt) file arrives. [SIMULATED]
+STEP 6 - STALE VERSION: an older draft of the 26 Nov report (published 27 Nov) is delivered AFTER the correction. [SIMULATED]
+====================================================================================================
+  + landed grid_india/26.11.26_NLDC_PSP_DRAFT_SIMULATED.xlsx
+run 20261219T140056694938-3c4b0c: SUCCESS
+  files seen=18 new=1 duplicate=17 retried=0 parsed=1 failed=0
+  gold rows changed: 3
+  quality results: {'INFO': 18, 'WARN': 3}
+
+Silver now has three versions; the correction (latest publication) stays current, not the last arrival:
+ energy_met_mu  energy_shortage_mu reported_on  arrival_seq                            original_name  is_current
+        159.62                8.95  2026-11-27            3                    26.11.26_NLDC_PSP.xls       False
+        163.62                4.95  2026-11-29           16 26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx        True
+        158.10               10.47  2026-11-27           17   26.11.26_NLDC_PSP_DRAFT_SIMULATED.xlsx       False
+
+Gold values for Punjab 26 Nov are unchanged (no 'updated' row in the change log):
+Empty DataFrame
+Columns: [st, date, change_type]
+Index: []
+      date  energy_supplied_mu  energy_shortfall_mu selected_reported_on  built_from_simulated
+2026-11-26              163.62                 4.95           2026-11-29                  True
+
+====================================================================================================
+STEP 7 - FAILURE: a truncated (corrupt) file arrives. [SIMULATED]
 ====================================================================================================
   + landed grid_india/25.11.26_NLDC_PSP_CORRUPT_SIMULATED.xls
-run 20261219T124323160185-a30f2d: PARTIAL
-  files seen=18 new=1 duplicate=17 retried=0 parsed=0 failed=1
+run 20261219T140057307124-3539a1: PARTIAL
+  files seen=19 new=1 duplicate=18 retried=0 parsed=0 failed=1
   ! 25.11.26_NLDC_PSP_CORRUPT_SIMULATED.xls: ParseError: Cannot read sheet MOP_E: array index out of range
   gold rows changed: 0
-  quality results: {'INFO': 11, 'WARN': 1}
+  quality results: {'INFO': 18, 'WARN': 3}
                           original_name status  attempts                                                         error
 25.11.26_NLDC_PSP_CORRUPT_SIMULATED.xls failed         1 ParseError: Cannot read sheet MOP_E: array index out of range
 
@@ -115,23 +139,24 @@ state_code       date  energy_supplied_mu selected_source quality_status
         UP 2026-11-25              349.99  grid_india_psp             OK
 
 Next run retries the failed file automatically (it is quarantined after 3 attempts):
-run 20261219T124323464885-aeb719: PARTIAL
-  files seen=18 new=0 duplicate=17 retried=1 parsed=0 failed=1
+run 20261219T140057797288-6670ea: PARTIAL
+  files seen=19 new=0 duplicate=18 retried=1 parsed=0 failed=1
   ! 25.11.26_NLDC_PSP_CORRUPT_SIMULATED.xls: ParseError: Cannot read sheet MOP_E: array index out of range
   gold rows changed: 0
-  quality results: {'INFO': 11, 'WARN': 1}
+  quality results: {'INFO': 18, 'WARN': 3}
 
 ====================================================================================================
 RUN HISTORY
 ====================================================================================================
                       run_id  status  files_seen  files_new  files_duplicate  files_failed  gold_rows_changed
-20261219T124318895009-440385 success          11         11                0             0                 21
-20261219T124321201297-fcfbe9 success          11          0               11             0                  0
-20261219T124321451330-bae501 success          15          4               11             0                  6
-20261219T124322232455-df4e02 success          16          0               16             0                  0
-20261219T124322480984-028243 success          17          1               16             0                  3
-20261219T124323160185-a30f2d partial          18          1               17             1                  0
-20261219T124323464885-aeb719 partial          18          0               17             1                  0
+20261219T140051576648-8b4663 success          11         11                0             0                 21
+20261219T140054100865-2ff91e success          11          0               11             0                  0
+20261219T140054436131-4304ad success          15          4               11             0                  6
+20261219T140055422523-efd00b success          16          0               16             0                  0
+20261219T140055819365-0af6f7 success          17          1               16             0                  3
+20261219T140056694938-3c4b0c success          18          1               17             0                  3
+20261219T140057307124-3539a1 partial          19          1               18             1                  0
+20261219T140057797288-6670ea partial          19          0               18             1                  0
 
 ====================================================================================================
 FINAL GOLD (all states)
@@ -146,14 +171,14 @@ PB 2026-11-29 161.13 161.13   0.00 grid_india_psp     OK
 PB 2026-11-30 164.43 161.58   2.85 grid_india_psp     OK
 RJ 2026-11-24 315.08 315.08   0.00 grid_india_psp     OK
 RJ 2026-11-25 315.80 315.80   0.00 grid_india_psp     OK
-RJ 2026-11-26 322.19 322.19   0.00 grid_india_psp     OK
+RJ 2026-11-26 322.19 322.19   0.00 grid_india_psp   WARN
 RJ 2026-11-27 324.54 324.54   0.00 grid_india_psp     OK
 RJ 2026-11-28 325.85 325.85   0.00 grid_india_psp     OK
 RJ 2026-11-29 324.26 324.26   0.00 grid_india_psp     OK
 RJ 2026-11-30 328.46 328.46   0.00 grid_india_psp     OK
 UP 2026-11-24 356.19 356.19   0.00 grid_india_psp     OK
 UP 2026-11-25 349.99 349.99   0.00 grid_india_psp     OK
-UP 2026-11-26 349.92 349.92   0.00 grid_india_psp     OK
+UP 2026-11-26 349.92 349.92   0.00 grid_india_psp   WARN
 UP 2026-11-27 357.12 357.12   0.00 grid_india_psp     OK
 UP 2026-11-28 355.97 355.97   0.00 grid_india_psp     OK
 UP 2026-11-29 348.38 348.38   0.00 grid_india_psp     OK

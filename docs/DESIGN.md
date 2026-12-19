@@ -18,11 +18,13 @@ which is the unit every source publishes in, so no conversion is needed.
 | `energy_supplied_mu` | energy met / consumption |
 | `energy_shortfall_mu` | energy shortage (not supplied) |
 | `shortfall_pct` | shortfall / required × 100 |
+| `peak_demand_met_mw`, `peak_shortage_mw` | maximum demand met during the day and the shortage at that moment (from Grid-India; NULL if the selected source does not publish them) |
 | `required_is_derived` | TRUE when the chosen source does not publish requirement and we computed supplied + shortfall |
 | `selected_source`, `selected_reported_on`, `selected_file_sha256`, `selected_versions_seen` | lineage: which report, which publication and which exact file the numbers came from, and how many versions exist |
 | `sources_available`, `secondary_source`, `secondary_supplied_mu`, `cross_source_diff_pct` | what the other source says |
 | `quality_status` | `OK`, `WARN` (usable but flagged) or `MISSING` (no usable value, left empty) |
 | `quality_notes` | human-readable reasons, e.g. `[WARN] cross_source_mismatch: ...` |
+| `built_from_simulated` | TRUE if the selected file is one of the simulated demo files |
 
 Why this shape: the people using it want the three numbers, but they also need to know **where each
 number came from and whether to trust it**, without opening another table. Lineage and status sit on
@@ -35,7 +37,8 @@ the row itself, and the full detail is in `ops.dq_result`.
 | landing | `data/raw/<source>/` | files exactly as downloaded, never modified |
 | **bronze** | `bronze.file_manifest`, `bronze.file_sighting`, `warehouse/bronze/<source>/<sha>__<name>` | every distinct file ever received is recorded once, keyed by SHA-256. An immutable copy is kept, so silver can be rebuilt even if the landing zone is cleaned. Every delivery (including re-deliveries) is logged as a sighting. |
 | **silver** | `silver.energy_observation`, view `silver.energy_current` | typed, conformed rows, one per (file × state row), with source, period, publication date, document status and arrival order. **All versions are kept.** The view picks the current one. Non-state rows (regional totals, bulk consumers) are kept with `state_code = NULL`. |
-| **gold** | `gold.state_daily_energy`, `gold.state_monthly_reference` | one trusted, explained value per state-day in scope, plus the monthly plausibility table |
+| **silver** | `silver.region_total` | the region totals printed in each report, so the state rows can be checked against them |
+| **gold** | `gold.state_daily_energy`, `gold.state_monthly_reference` | one trusted, explained value per state-day in scope, plus the month reconciled against CEA |
 | ops | `ops.pipeline_run`, `ops.dq_result`, `ops.gold_change_log` | run history, quality findings per run, and what changed in gold per run |
 
 Silver contains **every state** in the reports, not just the three in scope. Scope is applied only at gold.
@@ -87,10 +90,26 @@ that (`filename_date_mismatch`).
 | `published_before_period_end` | WARN | publication date ≤ covered day (wrong file/date) |
 | `filename_date_mismatch` | WARN | file name date ≠ date printed inside (NRLDC) |
 | `monthly_plausibility` | WARN | window average daily supply differs from CEA's monthly average by > 15% |
+| `monthly_reconciliation` | WARN | for a complete month, the summed daily supply differs from CEA's monthly figure by > 3% |
+| `duplicate_state_in_report` | FAIL | a state appears twice in one report; that source's value for the state-day is not used |
+| `state_missing_from_report` | WARN | a state the report always covers is absent (e.g. a truncated table) |
+| `unmapped_label` | WARN | a row label not in `config/states.csv` (a renamed state would otherwise disappear silently) |
+| `region_total_mismatch` | WARN | a region's state rows do not add up to the region total printed in the same report (> 1%) |
+| `simulated_input` | WARN | the file is a simulated demo file |
 | `revised_value` / `republished_same_value` | INFO | a source re-issued the state-day (with or without changes) |
 | `late_publication` | INFO | published more than 2 days after the covered day |
 | `late_arrival` | INFO | file arrived after data for a later day was already loaded |
 | `monthly_reference_provisional` | INFO | CEA figures used for plausibility are provisional |
+| `monthly_reconciliation_incomplete` | INFO | not every day of the month has daily data, so the month is not reconciled |
+
+**Where checks run.** Row checks run on the product window. Report-structure checks (duplicate, missing,
+unmapped, region total) run on **every daily file loaded**, because a broken report is worth knowing about
+even when it is outside the window. A file-level finding is attached to a gold row only if it concerns the
+exact file that row was built from (a problem in a superseded version does not flag the correction), and a
+region-total finding only to states in that region.
+
+**What they found in the real data.** Over the 60 November reports, two real inconsistencies: on 3 and
+9 Nov, Grid-India's Western Region rows do not add up to its own WR total (details in `docs/SOURCES.md`).
 | parse errors | file status `failed` → `quarantined` | layout changed, truncated file, missing sheet or section |
 
 Parsers locate data **by labels**, not cell positions. For example, the Grid-India parser finds the
@@ -126,8 +145,16 @@ small look-back.
   the identity holds exactly for all 21 state-days, which supports the derivation.
 - **Shortfall = what grid operators record as shortage/load shedding.** It does not include suppressed
   demand that was never asked for. This is stated in the report and by the agent.
-- **CEA monthly is a plausibility check, not a reconciliation.** Seven days cannot be reconciled with a
-  month, and CEA's figures come from state utilities, with slightly different definitions.
+- **The product stays at 7 days, but the whole month is loaded as supporting data.** The brief asks for a
+  seven-day window and says not to widen scope. The other 23 days of November are used only to reconcile
+  the month with CEA (a week cannot be reconciled with a month) and to run the parsers and structure
+  checks on 60 real files instead of 14. They never appear in `gold.state_daily_energy`.
+- **CEA reconciliation is on energy supplied.** The month's summed daily supply is compared with CEA's
+  figure (WARN beyond 3%). Shortfall is compared and reported but not flagged, because CEA's "energy not
+  supplied" comes from state utilities and is defined slightly differently. Result: within 0.6% for all
+  three states; Punjab's shortfall 49.37 MU vs CEA 49 MU.
+- **Version order has day precision.** Grid-India prints only the publication date, so two re-issues on
+  the same day are ordered by arrival.
 - **DuckDB + files** instead of a server database: zero setup, SQL, transactions, Parquet export. For a
   team setting the same layers map onto Postgres/BigQuery/Delta tables.
 - **No orchestration framework** (Airflow/Dagster). The pipeline is one idempotent command. A scheduler
@@ -157,6 +184,10 @@ a deadline (that becomes a `no_usable_source` FAIL in gold anyway).
 - **LLM agent mode** (`ask --llm`) is implemented against the Anthropic Messages API, but was not run
   against the live API in this environment. The offline agent is tested.
 - **Partition-incremental gold** for scale (see section 5).
-- **Peak demand (MW)** is in both daily reports and would be an easy second gold table.
+- **Earlier versions replaced in place:** the 23 Nov Grid-India file is named `v3` on the website, so it
+  was replaced at least twice; only the version online at download time could be captured. A downloader
+  polling regularly would keep every version (the pipeline already handles them).
+- **Peak demand from NRLDC:** only Grid-India's peak columns are parsed, so a row that falls back to
+  NRLDC has no peak values.
 - **Schema-drift alerting:** parsers already fail loudly; a next step is a nightly check that compares
   each new file's labels with the expected ones and opens an alert before the parse is attempted.

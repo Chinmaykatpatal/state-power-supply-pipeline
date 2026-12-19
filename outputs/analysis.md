@@ -1,6 +1,6 @@
 # Example analysis: daily energy required, supplied and shortfall
 
-_Generated 2026-12-19 12:45 from `gold.state_daily_energy`. Scope: PB, RJ, UP, 2026-11-24 to 2026-11-30. Units: MU (million kWh = GWh)._
+_Generated 2026-12-19 14:00 from `gold.state_daily_energy`. Scope: PB, RJ, UP, 2026-11-24 to 2026-11-30. Units: MU (million kWh = GWh)._
 
 ## 1. Headline numbers for the week
 
@@ -52,19 +52,50 @@ _Generated 2026-12-19 12:45 from `gold.state_daily_energy`. Scope: PB, RJ, UP, 2
 
 Grid-India's national report and NRLDC's regional report give identical energy-supplied figures for every state-day in the sample. That is expected (NLDC consolidates the RLDC figures), so the second source mainly protects against a missing or broken file rather than offering an independent measurement.
 
-## 6. Plausibility against CEA's monthly report
+## 6. Reconciliation with CEA's monthly report (whole month)
 
-| state_code | month | cea_doc_status | cea_required_mu | cea_supplied_mu | cea_not_supplied_mu | cea_avg_daily | window_avg_daily | diff_pct | window_shortfall_mu | window_share_of_month_pct |
-|---|---|---|---|---|---|---|---|---|---|---|
-| PB | 2026-11 | provisional | 4,747.00 | 4,698.00 | 49.00 | 156.60 | 160.90 | 2.74 | 30.57 | 62.40 |
-| RJ | 2026-11 | provisional | 9,294.00 | 9,294.00 | 0.00 | 309.80 | 322.31 | 4.04 | 0.00 |  |
-| UP | 2026-11 | provisional | 10,816.00 | 10,816.00 | 0.00 | 360.53 | 353.00 | -2.09 | 0.00 |  |
+The product covers one week, but the daily reports for the rest of the month are loaded too, only so they can be added up and compared with CEA's monthly figures (same source-priority rule as gold).
 
-- The window's average daily supply is within about 4% of CEA's November average for every state.
+| state_code | month | cea_doc_status | days | cea_supplied_mu | daily_sum_supplied_mu | supplied_diff_pct | cea_not_supplied_mu | daily_sum_shortfall_mu | shortfall_diff_mu |
+|---|---|---|---|---|---|---|---|---|---|
+| PB | 2026-11 | provisional | 30 of 30 | 4,698.00 | 4,673.60 | -0.52 | 49.00 | 49.37 | 0.37 |
+| RJ | 2026-11 | provisional | 30 of 30 | 9,294.00 | 9,294.64 | 0.01 | 0.00 | 0.00 | 0.00 |
+| UP | 2026-11 | provisional | 30 of 30 | 10,816.00 | 10,752.17 | -0.59 | 0.00 | 0.00 | 0.00 |
 
-- For Punjab, this single week accounts for the share of CEA's November 'energy not supplied' shown in `window_share_of_month_pct`. CEA figures are provisional and come from state utilities, while the daily reports come from grid operators; definitions are close but not identical, so this is a sanity check, not a reconciliation.
+- Summed over the whole month, the daily reports are within 0.6% of CEA's energy supplied for every state, and the summed daily shortfall is close to CEA's 'energy not supplied'. CEA's figures are provisional and come from state utilities, the daily ones from grid operators, so a small difference is expected.
 
-## 7. Quality of the data behind these numbers
+Window average vs month average (a plausibility check on the week itself):
+
+| state_code | cea_avg_daily | window_avg_daily | diff_pct | window_shortfall_mu | window_share_of_month_pct |
+|---|---|---|---|---|---|
+| PB | 156.60 | 160.90 | 2.74 | 30.57 | 62.40 |
+| RJ | 309.80 | 322.31 | 4.04 | 0.00 |  |
+| UP | 360.53 | 353.00 | -2.09 | 0.00 |  |
+
+![Daily shortfall](shortfall_by_day.png)
+
+## 7. Peak demand (MW)
+
+| state | max_peak_demand_met_mw | max_peak_shortage_mw | shortfall_mu | days_short_but_zero_at_peak |
+|---|---|---|---|---|
+| Punjab | 9,604.00 | 0.00 | 30.57 | 6 |
+| Rajasthan | 17,688.00 | 0.00 | 0.00 | 0 |
+| Uttar Pradesh | 19,259.00 | 0.00 | 0.00 | 0 |
+
+Peak demand and the shortage at the time of peak come from Grid-India (NRLDC does not publish them in the section we parse). A state can shed energy during the day while showing no shortage at its peak hour, so the MU shortfall, not the MW peak shortage, is the measure to use for 'how much was not supplied'.
+
+## 8. What the checks found in the real reports
+
+Report-structure checks run on every daily file loaded (60 files), not only the product week:
+
+| report_day | check_name | message |
+|---|---|---|
+| 2026-11-03 | region_total_mismatch | 03.11.26_NLDC_PSP.xls: WR state rows add up to 1547.40 MU but the report's WR total is 1653.00 (-6.39%) |
+| 2026-11-09 | region_total_mismatch | 09.11.26_NLDC_PSP.xls: WR state rows add up to 1388.60 MU but the report's WR total is 1285.00 (+8.06%) |
+
+These are inconsistencies inside the published reports themselves (a region's state rows do not add up to the total printed in the same report). They are flagged, not corrected; the manual investigation is in docs/SOURCES.md.
+
+## 9. Quality of the data behind these numbers
 
 | quality_status | state_days |
 |---|---|
@@ -73,14 +104,15 @@ Grid-India's national report and NRLDC's regional report give identical energy-s
 | severity | check_name | n |
 |---|---|---|
 | INFO | monthly_reference_provisional | 3 |
+| WARN | region_total_mismatch | 2 |
 
 | source_id | status | files |
 |---|---|---|
 | cea_monthly_psp | parsed | 1 |
-| grid_india_psp | parsed | 7 |
-| nrldc_psp | parsed | 7 |
+| grid_india_psp | parsed | 30 |
+| nrldc_psp | parsed | 30 |
 
-## 8. Limitations to keep in mind
+## 10. Limitations to keep in mind
 
 - **Requirement is derived** for 21 of 21 state-days: Grid-India publishes energy met and energy shortage, not requirement, so required = supplied + shortfall. NRLDC does publish requirement and the identity holds exactly on every day.
 
@@ -91,3 +123,5 @@ Grid-India's national report and NRLDC's regional report give identical energy-s
 - **Both daily sources share an upstream** (state SLDC data via RLDC/NLDC), so their agreement is a consistency check, not independent confirmation.
 
 - **CEA monthly data is provisional** at the time of download and may be revised.
+
+- **Version order uses publication dates** (day precision). Two re-issues on the same day are ordered by arrival.

@@ -1,22 +1,22 @@
-state_code,state_name,region,date,energy_required_mu,energy_supplied_mu,energy_shortfall_mu,shortfall_pct,required_is_derived,selected_source,selected_reported_on,selected_file_sha256,selected_versions_seen,sources_available,secondary_source,secondary_supplied_mu,cross_source_diff_pct,quality_status,quality_notes
-PB,Punjab,NR,2026-11-24,155.96,153.21,2.75,1.763,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,153.21,0.0,OK,
-PB,Punjab,NR,2026-11-25,165.73,157.0,8.73,5.268,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,157.0,0.0,OK,
-PB,Punjab,NR,2026-11-26,168.57,159.62,8.95,5.309,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,159.62,0.0,OK,
-PB,Punjab,NR,2026-11-27,171.29,165.62,5.67,3.31,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,165.62,0.0,OK,
-PB,Punjab,NR,2026-11-28,169.74,168.12,1.62,0.954,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,168.12,0.0,OK,
-PB,Punjab,NR,2026-11-29,161.13,161.13,0.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,161.13,0.0,OK,
-PB,Punjab,NR,2026-11-30,164.43,161.58,2.85,1.733,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,161.58,0.0,OK,
-RJ,Rajasthan,NR,2026-11-24,315.08,315.08,0.0,0.0,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,315.08,0.0,OK,
-RJ,Rajasthan,NR,2026-11-25,315.8,315.8,0.0,0.0,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,315.8,0.0,OK,
-RJ,Rajasthan,NR,2026-11-26,322.19,322.19,0.0,0.0,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,322.19,0.0,OK,
-RJ,Rajasthan,NR,2026-11-27,324.54,324.54,0.0,0.0,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,324.54,0.0,OK,
-RJ,Rajasthan,NR,2026-11-28,325.85,325.85,0.0,0.0,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,325.85,0.0,OK,
-RJ,Rajasthan,NR,2026-11-29,324.26,324.26,0.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,324.26,0.0,OK,
-RJ,Rajasthan,NR,2026-11-30,328.46,328.46,0.0,0.0,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,328.46,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-24,356.19,356.19,0.0,0.0,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,356.19,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-25,349.99,349.99,0.0,0.0,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,349.99,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-26,349.92,349.92,0.0,0.0,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,349.92,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-27,357.12,357.12,0.0,0.0,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,357.12,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-28,355.97,355.97,0.0,0.0,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,355.97,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-29,348.38,348.38,0.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,348.38,0.0,OK,
-UP,Uttar Pradesh,NR,2026-11-30,353.44,353.44,0.0,0.0,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,353.44,0.0,OK,
+state_code,state_name,region,date,energy_required_mu,energy_supplied_mu,energy_shortfall_mu,shortfall_pct,peak_demand_met_mw,peak_shortage_mw,required_is_derived,selected_source,selected_reported_on,selected_file_sha256,selected_versions_seen,sources_available,secondary_source,secondary_supplied_mu,cross_source_diff_pct,quality_status,quality_notes,built_from_simulated
+PB,Punjab,NR,2026-11-24,155.96,153.21,2.75,1.763,8737.0,0.0,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,153.21,0.0,OK,,False
+PB,Punjab,NR,2026-11-25,165.73,157.0,8.73,5.268,9091.0,0.0,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,157.0,0.0,OK,,False
+PB,Punjab,NR,2026-11-26,168.57,159.62,8.95,5.309,9189.0,0.0,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,159.62,0.0,OK,,False
+PB,Punjab,NR,2026-11-27,171.29,165.62,5.67,3.31,9604.0,0.0,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,165.62,0.0,OK,,False
+PB,Punjab,NR,2026-11-28,169.74,168.12,1.62,0.954,9494.0,0.0,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,168.12,0.0,OK,,False
+PB,Punjab,NR,2026-11-29,161.13,161.13,0.0,0.0,9405.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,161.13,0.0,OK,,False
+PB,Punjab,NR,2026-11-30,164.43,161.58,2.85,1.733,9323.0,0.0,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,161.58,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-24,315.08,315.08,0.0,0.0,17410.0,0.0,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,315.08,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-25,315.8,315.8,0.0,0.0,16902.0,0.0,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,315.8,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-26,322.19,322.19,0.0,0.0,17238.0,0.0,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,322.19,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-27,324.54,324.54,0.0,0.0,17514.0,0.0,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,324.54,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-28,325.85,325.85,0.0,0.0,17638.0,0.0,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,325.85,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-29,324.26,324.26,0.0,0.0,17549.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,324.26,0.0,OK,,False
+RJ,Rajasthan,NR,2026-11-30,328.46,328.46,0.0,0.0,17688.0,0.0,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,328.46,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-24,356.19,356.19,0.0,0.0,18310.0,0.0,True,grid_india_psp,2026-11-25,a2c50e5a016a844897bda48f950c99d03ea7129f7d1b2e0669778a6c3ee02f7e,1,2,nrldc_psp,356.19,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-25,349.99,349.99,0.0,0.0,18816.0,0.0,True,grid_india_psp,2026-11-26,991317e5374e8b520acd65f5f20c8d10fbd8a5e24f301f28600783fa1b896c03,1,2,nrldc_psp,349.99,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-26,349.92,349.92,0.0,0.0,19077.0,0.0,True,grid_india_psp,2026-11-27,8a736241d2d1e5df3107e9479e228d477bbc929dd72dc5992852227d9f25b892,1,2,nrldc_psp,349.92,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-27,357.12,357.12,0.0,0.0,19216.0,0.0,True,grid_india_psp,2026-11-28,c37c7b2cf67ce2c05b130eed62b04cb68fbc19d369ee72bdc64053d5d7bd45b4,1,2,nrldc_psp,357.12,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-28,355.97,355.97,0.0,0.0,19259.0,0.0,True,grid_india_psp,2026-11-29,031e57acb366ceed6ae82094985b481d96b2328b4f31640e19f8f367ab1453e6,1,2,nrldc_psp,355.97,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-29,348.38,348.38,0.0,0.0,18041.0,0.0,True,grid_india_psp,2026-11-30,f99121d6d83da0af9fd8c01c7857666beb522d501ec88d94fef7aa96e9f01a00,1,2,nrldc_psp,348.38,0.0,OK,,False
+UP,Uttar Pradesh,NR,2026-11-30,353.44,353.44,0.0,0.0,18839.0,0.0,True,grid_india_psp,2026-12-01,2c2c36af7c39b03a4fc5ba750024973b6bd1b2fdc25b149afd6e689d7389ce0f,1,2,nrldc_psp,353.44,0.0,OK,,False

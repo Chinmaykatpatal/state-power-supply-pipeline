@@ -1,4 +1,4 @@
-state_code,month,cea_doc_status,cea_required_mu,cea_supplied_mu,cea_not_supplied_mu,cea_avg_daily_supplied_mu,window_days,window_avg_daily_supplied,diff_pct
-PB,2026-11-01,provisional,4747.0,4698.0,49.0,156.6,7,160.89714285714285,2.7440248129903315
-RJ,2026-11-01,provisional,9294.0,9294.0,0.0,309.8,7,322.31142857142856,4.038550216729681
-UP,2026-11-01,provisional,10816.0,10816.0,0.0,360.53333333333336,7,353.0014285714286,-2.089100803043105
+state_code,month,cea_doc_status,cea_required_mu,cea_supplied_mu,cea_not_supplied_mu,month_days,daily_days_covered,daily_sum_required_mu,daily_sum_supplied_mu,daily_sum_shortfall_mu,supplied_diff_pct,shortfall_diff_mu,cea_avg_daily_supplied_mu,window_days,window_avg_daily_supplied,diff_pct
+PB,2026-11-01,provisional,4747.0,4698.0,49.0,30,30,4722.97,4673.599999999999,49.370000000000005,-0.5193699446573126,0.37000000000000455,156.6,7,160.89714285714285,2.7440248129903315
+RJ,2026-11-01,provisional,9294.0,9294.0,0.0,30,30,9294.640000000001,9294.640000000001,0.0,0.006886163116002118,0.0,309.8,7,322.31142857142856,4.038550216729681
+UP,2026-11-01,provisional,10816.0,10816.0,0.0,30,30,10752.17,10752.17,0.0,-0.5901442307692301,0.0,360.53333333333336,7,353.0014285714286,-2.089100803043105
