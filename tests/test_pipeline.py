@@ -166,3 +166,37 @@ def test_agent_offline_answers_and_refuses_out_of_scope(ws):
     assert "30.57" in a and "quality" in a.lower()
     assert "Not in this dataset" in answer_offline("shortfall in Gujarat", cfg)
     assert "Outside the covered period" in answer_offline("Punjab shortfall on 2026-12-05", cfg)
+
+
+def test_stale_draft_after_correction_changes_nothing(ws):
+    cfg, land, q = ws
+    land_all(land)
+    land(DEMO / "grid_india" / "26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx", "grid_india")
+    run(cfg, verbose=False)
+    before = gold(q)
+    land(DEMO / "grid_india" / "26.11.26_NLDC_PSP_DRAFT_SIMULATED.xlsx", "grid_india")  # older, arrives last
+    run(cfg, verbose=False)
+    assert gold(q) == before
+    assert q("SELECT built_from_simulated FROM gold.state_daily_energy "
+             "WHERE state_code='PB' AND date = DATE '2026-11-26'")[0][0] is True
+    assert q("SELECT count(*) FROM gold.state_daily_energy WHERE built_from_simulated")[0][0] == 3
+
+
+def test_full_month_reconciles_with_cea_and_finds_real_source_errors(ws):
+    cfg, land, q = ws
+    for p in (RAW / "grid_india").glob("*.xls"):
+        land(p, "grid_india")
+    for p in (RAW / "nrldc").glob("*.pdf"):
+        land(p, "nrldc")
+    land(RAW / "cea" / "cea_psp_energy_2026-11_provisional.html", "cea")
+    run(cfg, verbose=False)
+    rec = q("SELECT state_code, daily_days_covered, supplied_diff_pct, daily_sum_shortfall_mu "
+            "FROM gold.state_monthly_reference ORDER BY 1")
+    assert [r[1] for r in rec] == [30, 30, 30]
+    assert all(abs(r[2]) < 1.0 for r in rec)
+    assert round(rec[0][3], 2) == 49.37  # Punjab; CEA says 49.0
+    # Grid-India's own WR totals disagree with its state rows on 3 and 9 Nov (Madhya Pradesh figure)
+    found = q("SELECT period_start FROM ops.dq_result WHERE check_name = 'region_total_mismatch' ORDER BY 1")
+    assert found == [(date(2026, 11, 3),), (date(2026, 11, 9),)]
+    # product stays 21 rows, all OK
+    assert q("SELECT count(*), count(*) FILTER (WHERE quality_status = 'OK') FROM gold.state_daily_energy")[0] == (21, 21)

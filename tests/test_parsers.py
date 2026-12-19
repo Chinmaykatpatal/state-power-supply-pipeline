@@ -67,3 +67,25 @@ def test_truncated_file_raises_parse_error(tmp_path):
 def test_identify_source():
     assert identify_source(RAW / "nrldc" / "daily241126.pdf").source_id == "nrldc_psp"
     assert identify_source(RAW / "grid_india" / "notes.txt") is None
+
+
+def test_region_totals_and_peaks_are_read():
+    gi = grid_india.parse(RAW / "grid_india" / "26.11.26_NLDC_PSP.xls")
+    assert gi.region_totals == {"NR": 1225.0, "WR": 1558.6, "SR": 1267.31, "ER": 490.04, "NER": 53.01}
+    pb = next(r for r in gi.rows if r.raw_state_name == "Punjab")
+    assert (pb.peak_demand_met_mw, pb.peak_shortage_mw) == (9189.0, 0.0)
+    bulk = next(r for r in gi.rows if r.raw_state_name.startswith("Bulk Consumer_WR"))
+    assert bulk.region == "WR"
+    nr = nrldc.parse(RAW / "nrldc" / "daily261126.pdf")
+    assert nr.region_totals == {"NR": 1225.09}
+    assert round(sum(r.energy_met_mu for r in nr.rows), 2) == 1225.09
+
+
+def test_every_committed_daily_file_parses():
+    gi = sorted((RAW / "grid_india").glob("*.xls"))
+    nr = sorted((RAW / "nrldc").glob("*.pdf"))
+    assert len(gi) == 30 and len(nr) == 30
+    for p in gi:
+        assert len(grid_india.parse(p).rows) == 39, p.name
+    for p in nr:
+        assert len(nrldc.parse(p).rows) == 10, p.name

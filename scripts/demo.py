@@ -1,4 +1,5 @@
-"""Reproducible demonstration: first load, rerun, late files, duplicate delivery, correction, failure.
+"""Reproducible demonstration: first load, rerun, late files, duplicate delivery, correction,
+an older version arriving last, and a corrupt file.
 
 Uses a throw-away workspace (demo_workspace/) with its own landing zone and warehouse, and
 feeds the committed sample files into it in stages, the way they might arrive in real life.
@@ -110,14 +111,37 @@ def main() -> None:
              AND c.period_start = o.period_start AND c.state_code = o.state_code
             WHERE o.state_code = 'PB' AND o.period_start = DATE '2026-11-26' AND o.source_id = 'grid_india_psp'
             ORDER BY o.reported_on""")
-    print("\nGold change log for this run:")
+    print("\nGold change log for this run. Only Punjab's numbers change; Rajasthan and UP keep theirs but")
+    print("turn WARN, because their 26 Nov values now come from a simulated file:")
     show("""SELECT state_code AS st, date, change_type, old_value, new_value FROM ops.gold_change_log
             WHERE run_id = (SELECT max(run_id) FROM ops.pipeline_run)""")
-    print("\nThe revised value now disagrees with NRLDC by more than 1%, so the row is WARN with notes:")
-    show("""SELECT date, energy_supplied_mu, secondary_supplied_mu, cross_source_diff_pct, quality_status, quality_notes
+    print("\nThe revised value disagrees with NRLDC by more than 1%, and it comes from a simulated file,")
+    print("so the row is WARN with both reasons in the notes and built_from_simulated = true:")
+    show("""SELECT date, energy_supplied_mu, secondary_supplied_mu, cross_source_diff_pct, quality_status,
+                   built_from_simulated, quality_notes
             FROM gold.state_daily_energy WHERE state_code = 'PB' AND date = DATE '2026-11-26'""")
 
-    header("STEP 6 - FAILURE: a truncated (corrupt) file arrives. [SIMULATED]")
+    header("STEP 6 - STALE VERSION: an older draft of the 26 Nov report (published 27 Nov) is delivered "
+           "AFTER the correction. [SIMULATED]")
+    land(DEMO / "grid_india" / "26.11.26_NLDC_PSP_DRAFT_SIMULATED.xlsx", "grid_india")
+    run(cfg)
+    print("\nSilver now has three versions; the correction (latest publication) stays current, not the last arrival:")
+    show("""SELECT o.energy_met_mu, o.energy_shortage_mu, o.reported_on, o.arrival_seq, m.original_name,
+                   (o.file_sha256 = c.file_sha256) AS is_current
+            FROM silver.energy_observation o
+            JOIN bronze.file_manifest m USING (file_sha256)
+            JOIN silver.energy_current c
+              ON c.source_id = o.source_id AND c.grain = o.grain
+             AND c.period_start = o.period_start AND c.state_code = o.state_code
+            WHERE o.state_code = 'PB' AND o.period_start = DATE '2026-11-26' AND o.source_id = 'grid_india_psp'
+            ORDER BY o.arrival_seq""")
+    print("\nGold values for Punjab 26 Nov are unchanged (no 'updated' row in the change log):")
+    show("""SELECT state_code AS st, date, change_type FROM ops.gold_change_log
+            WHERE run_id = (SELECT max(run_id) FROM ops.pipeline_run) AND change_type <> 'notes_updated'""")
+    show("""SELECT date, energy_supplied_mu, energy_shortfall_mu, selected_reported_on, built_from_simulated
+            FROM gold.state_daily_energy WHERE state_code = 'PB' AND date = DATE '2026-11-26'""")
+
+    header("STEP 7 - FAILURE: a truncated (corrupt) file arrives. [SIMULATED]")
     land(DEMO / "grid_india" / "25.11.26_NLDC_PSP_CORRUPT_SIMULATED.xls", "grid_india")
     run(cfg)
     show("""SELECT original_name, status, attempts, error FROM bronze.file_manifest WHERE status <> 'parsed'""")

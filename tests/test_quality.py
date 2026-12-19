@@ -54,3 +54,28 @@ def test_outlier():
                               energy_supplied_mu=[150, 152, 151, 400, 149], selected_source="grid_india_psp"))
     res = q.outlier_checks(daily, 25.0)
     assert len(res) == 1 and res[0].period_start == date(2026, 11, 27)
+
+
+def test_report_structure_checks():
+    from powerdata.config import load_config
+    cfg = load_config()
+    nr_states = [c for c, s in cfg.state_ref.items() if s.region == "NR"]
+    rows = [dict(file_sha256="f1", source_id="nrldc_psp", original_name="daily261126.pdf",
+                 period_start=date(2026, 11, 26), state_code=c, raw_state_name=c, raw_region="NR",
+                 energy_met_mu=10.0) for c in nr_states if c != "HP"]                       # HP missing
+    rows.append({**rows[0], "raw_state_name": "PB #2"})                                   # duplicate
+    rows.append({**rows[0], "state_code": None, "raw_state_name": "Ladakh New"})          # unknown label
+    rows.append({**rows[0], "state_code": None, "raw_state_name": "NRISTSBulk Consumers"})  # known non-state
+    totals = pd.DataFrame([dict(file_sha256="f1", region="NR", energy_met_mu=200.0)])     # rows sum to 110
+    res = q.report_structure_checks(pd.DataFrame(rows), totals, cfg, 1.0)
+    assert names(res) == {("duplicate_state_in_report", "FAIL"), ("state_missing_from_report", "WARN"),
+                          ("unmapped_label", "WARN"), ("region_total_mismatch", "WARN")}
+    assert [r.state_code for r in res if r.severity == "FAIL"] == ["PB"]
+    assert all(r.file_sha256 == "f1" for r in res)
+
+
+def test_simulated_file_is_flagged():
+    files = pd.DataFrame([dict(file_sha256="x", source_id="grid_india_psp",
+                               original_name="26.11.26_NLDC_PSP_REVISED_SIMULATED.xlsx",
+                               period_start=date(2026, 11, 26), arrival_seq=1)])
+    assert names(q.file_checks(files)) == {("simulated_input", "WARN")}
